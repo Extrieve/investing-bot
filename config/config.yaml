@@ -1,0 +1,51 @@
+portfolio:
+  base_currency: USD
+  starting_value: 100000
+  max_gross_exposure: 1.0           # 100%
+  per_trade_risk: 0.0075            # 0.75%
+  max_pos_weight: 0.15              # 15% any single ETF
+
+compliance:
+  whitelist_csv: ./data/whitelist.csv
+  exclude_csv: ""                   # (optional) if you later add Appendix 3 exclusions
+
+rebalance:
+  frequency: "weekly"
+  weekday: "MON"                    # run each Monday morning (UTC-5 assumed)
+  drift_tolerance_bps: 10
+
+sleeves:
+  trend_core:
+    target_weight: 0.55
+    tickers: ["VOO","ITOT","SPY","USMV","IEF","TLT","VGIT","GLD","SLV"]
+    lookbacks: [50, 200]
+    vol_target: 0.12
+  factors:
+    target_weight: 0.25
+    tickers: ["VLUE","VTV","QUAL","DGRO","SCHD","VIG","IJR","VB"]
+    rebalance: "monthly"
+  income:
+    target_weight: 0.20
+    tickers: ["LQD","VCIT","HYG","USHY","SGOV","SHY","IEI","STIP","TIP","XYLD"]
+    max_cc_overlay: 0.10
+
+data:
+  source: "yfinance"
+  bars: "daily"
+  lookback_days: 400
+
+execution:
+  mode: "tickets"                   # "tickets" | "ibkr"
+  slippage_bps: 2
+  live_rounding_shares: true
+
+tickets:
+  out_dir: "./reports"
+  slack_webhook: ""                 # paste your webhook to receive actionable orders
+  email_smtp: ""                    # optional SMTP; leave blank to skip email
+
+ibkr:
+  host: "127.0.0.1"
+  port: 7497
+  client_id: 7
+  dry_run: true                     # require flip to false and paper account first
