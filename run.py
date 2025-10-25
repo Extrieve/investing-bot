@@ -1,11 +1,17 @@
-import argparse, yaml, pandas as pd, numpy as np
-from bot.utils.io import read_whitelist
+import argparse
+
+import numpy as np
+import pandas as pd
+import yaml
+
 from bot.adapters.data_yf import get_prices
-from bot.strategies.trend import trend_targets
+from bot.adapters.ibkr import IBKRExec
+from bot.adapters.tickets import emit_tickets
 from bot.strategies.factors import equal_weights
 from bot.strategies.income import ladder_weights
-from bot.adapters.tickets import emit_tickets
-from bot.adapters.ibkr import IBKRExec
+from bot.strategies.trend import trend_targets
+from bot.utils.io import read_whitelist
+
 
 def clamp_weights(weights, max_pos):
     # scale down any that exceed cap, then renorm to 1
@@ -28,6 +34,10 @@ def main(cfg_path, date="latest"):
     allowed = [t for t in all_tickers if t in wl]
 
     prices = get_prices(allowed, days=cfg["data"]["lookback_days"])
+    
+    if prices.empty:
+        print("ERROR: No price data was retrieved. Check your internet connection and try again.")
+        return
 
     # Trend
     tr = sleeves["trend_core"]
